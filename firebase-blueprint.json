@@ -1,0 +1,158 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile and wallet information",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "photoURL": { "type": "string" },
+        "walletBalance": { "type": "number", "description": "Current balance in INR" },
+        "referralCode": { "type": "string" },
+        "referredBy": { "type": "string" },
+        "referralEarnings": { "type": "number", "description": "Total earnings from referrals" },
+        "fcmToken": { "type": "string", "description": "Firebase Cloud Messaging token for push notifications" },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "walletBalance", "role"]
+    },
+    "Tournament": {
+      "title": "Tournament",
+      "description": "Gaming tournament details",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "game": { "type": "string", "enum": ["BGMI", "Free Fire", "Others"] },
+        "title": { "type": "string" },
+        "startTime": { "type": "string", "format": "date-time" },
+        "entryFee": { "type": "number" },
+        "prizePool": { "type": "number" },
+        "perKillPrize": { "type": "number", "description": "Prize amount per kill" },
+        "winPrize": { "type": "number", "description": "Prize amount for the winner" },
+        "maxPlayers": { "type": "integer" },
+        "joinedPlayers": { "type": "array", "items": { "type": "string" } },
+        "status": { "type": "string", "enum": ["upcoming", "ongoing", "completed", "cancelled"] },
+        "map": { "type": "string" },
+        "type": { "type": "string", "enum": ["Solo", "Duo", "Squad"] },
+        "rules": { "type": "array", "items": { "type": "string" } },
+        "roomId": { "type": "string" },
+        "roomPassword": { "type": "string" },
+        "notified": { "type": "boolean" },
+        "resultsProcessed": { "type": "boolean" }
+      },
+      "required": ["game", "title", "startTime", "entryFee", "prizePool", "maxPlayers", "status"]
+    },
+    "MatchResult": {
+      "title": "MatchResult",
+      "description": "Results of a completed match",
+      "type": "object",
+      "properties": {
+        "tournamentId": { "type": "string" },
+        "playerResults": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "userId": { "type": "string" },
+              "kills": { "type": "integer" },
+              "rank": { "type": "integer" },
+              "isWinner": { "type": "boolean" }
+            }
+          }
+        },
+        "processedAt": { "type": "string", "format": "date-time" },
+        "totalPrizeDistributed": { "type": "number" },
+        "commissionEarned": { "type": "number" }
+      },
+      "required": ["tournamentId", "playerResults"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Wallet deposit or withdrawal",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "amount": { "type": "number" },
+        "type": { "type": "string", "enum": ["deposit", "withdrawal", "entry_fee", "prize_win"] },
+        "status": { "type": "string", "enum": ["pending", "completed", "failed"] },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "paymentMethod": { "type": "string" }
+      },
+      "required": ["userId", "amount", "type", "status", "timestamp"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "User ranking data",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "totalWinnings": { "type": "number" },
+        "period": { "type": "string", "enum": ["daily", "weekly", "monthly"] },
+        "rank": { "type": "integer" }
+      },
+      "required": ["userId", "displayName", "totalWinnings", "period"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User notifications",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "read": { "type": "boolean" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "message", "read", "timestamp"]
+    },
+    "Referral": {
+      "title": "Referral",
+      "description": "Record of a successful referral",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "referrerId": { "type": "string", "description": "User who shared the code" },
+        "referredId": { "type": "string", "description": "New user who joined" },
+        "referredName": { "type": "string" },
+        "rewardAmount": { "type": "number" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["referrerId", "referredId", "rewardAmount", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "/tournaments/{tournamentId}": {
+      "schema": "Tournament",
+      "description": "Tournament listings"
+    },
+    "/transactions/{transactionId}": {
+      "schema": "Transaction",
+      "description": "Wallet transaction history"
+    },
+    "/leaderboards/{entryId}": {
+      "schema": "LeaderboardEntry",
+      "description": "Leaderboard rankings"
+    },
+    "/notifications/{notificationId}": {
+      "schema": "Notification",
+      "description": "User notifications"
+    },
+    "/match_results/{resultId}": {
+      "schema": "MatchResult",
+      "description": "Historical match results"
+    },
+    "/referrals/{referralId}": {
+      "schema": "Referral",
+      "description": "Referral history"
+    }
+  }
+}
